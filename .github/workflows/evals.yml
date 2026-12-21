@@ -1,0 +1,59 @@
+# Real-model evals: spend money, so they never run on pull requests.
+# They run when someone starts them by hand, or after a change lands on main.
+name: evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      trials:
+        description: Trials per scenario
+        default: "1"
+      max_cost:
+        description: Spend cap in USD (no new runs start once reached)
+        default: "3"
+  push:
+    branches: [main]
+    paths:
+      - backend/investigator/**
+      - backend/evals/**
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals            # one eval at a time, so two pushes can't double the bill
+  cancel-in-progress: false
+
+jobs:
+  evals:
+    name: eval suite (real model, graded)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: run and grade every scenario (fails if the pass bar is missed)
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          TRIALS: ${{ inputs.trials || '1' }}
+          MAX_COST: ${{ inputs.max_cost || '3' }}
+        # Inputs go through env vars, never pasted into the script (avoids shell injection).
+        run: uv run python -m evals --trials "$TRIALS" --max-cost "$MAX_COST"
+      - name: keep the scorecard and per-step logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: eval-results
+          path: |
+            backend/evals/results/
+            backend/runs/eval-*/
+          retention-days: 30

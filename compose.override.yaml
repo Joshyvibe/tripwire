@@ -1,0 +1,11 @@
+# Loaded automatically by `docker compose up` for local development: publishes
+# Postgres and Redis on 127.0.0.1 so `uv run`, the tests and the dev servers can
+# reach them. The full-platform command passes `-f compose.yaml`, which skips this
+# file, so in that mode the databases are reachable only inside Docker.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+  redis:
+    ports:
+      - "127.0.0.1:6379:6379"

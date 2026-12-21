@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+backend/runs/
+node_modules/
+.DS_Store
+
+# Kept local, not published (decision D10)
+CLAUDE.md
+docs/INTERVIEW_NOTES.md
+docs/FEATURE_BREAKDOWN.md
+docs/RUN_AND_TEST_GUIDE.md
+.claude/
+.qodo/
+*.tsbuildinfo

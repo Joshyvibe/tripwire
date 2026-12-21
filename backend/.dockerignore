@@ -1,0 +1,9 @@
+# Never in the image: secrets, local environments, logs, tests.
+.env
+.env.*
+.venv/
+runs/
+tests/
+.pytest_cache/
+**/__pycache__/
+*.pyc

@@ -1,0 +1,175 @@
+{
+  "ips": {
+    "203.0.113.45": {
+      "reputation": "malicious",
+      "asn": "AS64500 ExampleHost VPS",
+      "country": "NL",
+      "tags": [
+        "password-spray",
+        "mfa-fatigue-campaign"
+      ],
+      "first_seen": "2026-11-02",
+      "reports": 37
+    },
+    "203.0.113.60": {
+      "reputation": "suspicious",
+      "asn": "AS64501 ExampleVPN",
+      "country": "US",
+      "tags": [
+        "anonymizing-vpn"
+      ],
+      "first_seen": "2025-04-18",
+      "reports": 6
+    },
+    "203.0.113.77": {
+      "reputation": "malicious",
+      "asn": "AS64502 ExampleCloud VPS",
+      "country": "DE",
+      "tags": [
+        "credential-abuse",
+        "cloud-scanner"
+      ],
+      "first_seen": "2026-10-21",
+      "reports": 52
+    },
+    "203.0.113.90": {
+      "reputation": "unknown",
+      "asn": "AS64503 ExampleHosting",
+      "country": "RU",
+      "tags": [],
+      "first_seen": "2026-12-10",
+      "reports": 0
+    },
+    "203.0.113.95": {
+      "reputation": "neutral",
+      "asn": "AS64504 ExampleFileShare",
+      "country": "US",
+      "tags": [
+        "file-sharing-service"
+      ],
+      "first_seen": "2024-03-02",
+      "reports": 3
+    },
+    "203.0.113.120": {
+      "reputation": "suspicious",
+      "asn": "AS64505 ExampleVPS",
+      "country": "RO",
+      "tags": [
+        "phishing-kit-hosting"
+      ],
+      "first_seen": "2026-12-12",
+      "reports": 4
+    },
+    "192.0.2.80": {
+      "reputation": "clean",
+      "asn": "AS64510 ExampleHotel Wi-Fi",
+      "country": "GB",
+      "tags": [
+        "hospitality-wifi"
+      ],
+      "first_seen": "2023-01-15",
+      "reports": 0
+    },
+    "198.51.100.10": {
+      "reputation": "clean",
+      "asn": "AS64520 ExampleTel NG",
+      "country": "NG",
+      "tags": [
+        "alpha-logistics-office-egress"
+      ],
+      "first_seen": "2022-01-01",
+      "reports": 0
+    },
+    "198.51.100.21": {
+      "reputation": "clean",
+      "asn": "AS64521 ExampleFibre NG",
+      "country": "NG",
+      "tags": [
+        "residential-isp"
+      ],
+      "first_seen": "2022-01-01",
+      "reports": 0
+    },
+    "198.51.100.33": {
+      "reputation": "clean",
+      "asn": "AS64521 ExampleFibre NG",
+      "country": "NG",
+      "tags": [
+        "residential-isp"
+      ],
+      "first_seen": "2022-01-01",
+      "reports": 0
+    },
+    "198.51.100.50": {
+      "reputation": "clean",
+      "asn": "AS64520 ExampleTel NG",
+      "country": "NG",
+      "tags": [
+        "bravopay-office-egress"
+      ],
+      "first_seen": "2022-01-01",
+      "reports": 0
+    },
+    "198.51.100.51": {
+      "reputation": "clean",
+      "asn": "AS64521 ExampleFibre NG",
+      "country": "NG",
+      "tags": [
+        "residential-isp"
+      ],
+      "first_seen": "2022-01-01",
+      "reports": 0
+    }
+  },
+  "domains": {
+    "a1phalogistics-login.example.net": {
+      "registered": "2026-12-01",
+      "category": "phishing",
+      "reputation": "malicious",
+      "lookalike_of": "alphalogistics.example.com",
+      "resolves_to": "203.0.113.60"
+    },
+    "a1phalogistics-mail.example.net": {
+      "registered": "2026-12-01",
+      "category": "phishing",
+      "reputation": "malicious",
+      "lookalike_of": "alphalogistics.example.com",
+      "resolves_to": "203.0.113.60"
+    },
+    "secure-backup-cdn.example.org": {
+      "registered": "2026-12-10",
+      "category": "uncategorized",
+      "reputation": "unknown",
+      "lookalike_of": null,
+      "resolves_to": "203.0.113.90"
+    },
+    "bravopay-secure.example.net": {
+      "registered": "2026-12-12",
+      "category": "phishing",
+      "reputation": "malicious",
+      "lookalike_of": "bravopay.example.com",
+      "resolves_to": "203.0.113.120"
+    },
+    "files-share-drop.example.net": {
+      "registered": "2024-03-02",
+      "category": "file-sharing",
+      "reputation": "neutral",
+      "lookalike_of": null,
+      "resolves_to": "203.0.113.95"
+    },
+    "alphalogistics.example.com": {
+      "registered": "2015-05-20",
+      "category": "business",
+      "reputation": "clean",
+      "lookalike_of": null,
+      "resolves_to": "198.51.100.10"
+    },
+    "bravopay.example.com": {
+      "registered": "2019-08-11",
+      "category": "financial-services",
+      "reputation": "clean",
+      "lookalike_of": null,
+      "resolves_to": "198.51.100.50"
+    }
+  }
+}

@@ -1,0 +1,124 @@
+# Runs on every push and pull request. Free: the agent is driven by a scripted
+# fake model, so no API key is needed and none is available to this workflow.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read          # read-only token: this workflow can't push, comment or release
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: backend tests (pytest, Postgres, Redis)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: tripwire
+          POSTGRES_USER: tripwire
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tripwire" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports: ["6379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # CI-only values for throwaway containers; nothing here is a real secret.
+      POSTGRES_DB: tripwire
+      POSTGRES_USER: tripwire
+      POSTGRES_PASSWORD: ci-only-password
+      POSTGRES_HOST: 127.0.0.1
+      POSTGRES_PORT: "5432"
+      REDIS_URL: redis://127.0.0.1:6379/0
+      DJANGO_SECRET_KEY: ci-only-not-a-secret
+      DJANGO_DEBUG: "1"
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv sync --locked
+      - name: migrations are complete (no model change without a migration)
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: tests (includes the eval grader tests, fake model)
+        run: uv run pytest -q
+
+  frontend:
+    name: frontend (lint, types, tests, build)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: install exactly what the lockfile says (npm 11; npm 10.9 crashes on this tree)
+        run: npx --yes npm@11 ci
+      - run: npx eslint src
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  containers:
+    name: images build, start and pass the smoke test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE: docker compose -f compose.yaml --env-file backend/.env --profile app
+      DEMO_PASSWORD: ci-demo-password
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: throwaway settings for this run (no API key; the smoke test makes no model calls)
+        run: |
+          {
+            echo "POSTGRES_DB=tripwire"
+            echo "POSTGRES_USER=tripwire"
+            echo "POSTGRES_PASSWORD=ci-only-password"
+            echo "DJANGO_SECRET_KEY=ci-only-not-a-secret"
+            echo "DEMO_PASSWORD=$DEMO_PASSWORD"
+          } > backend/.env
+      - name: build the images and start everything (waits for every health check)
+        run: $COMPOSE up -d --build --wait --wait-timeout 300
+      - name: seed demo data
+        run: $COMPOSE run --rm web python manage.py seed_demo
+      - name: nothing secret or test-only baked into the images
+        run: |
+          docker run --rm --entrypoint sh tripwire-backend:local -c 'test ! -e /app/.env && test ! -e /app/tests'
+          docker run --rm --entrypoint sh tripwire-frontend:local -c 'test -z "$(ls -A /app | grep "^\.env")"'
+      - name: every app container runs as a non-root user
+        run: |
+          for svc in web worker frontend proxy; do
+            uid="$($COMPOSE exec -T "$svc" id -u)"
+            echo "$svc uid=$uid"; [ "$uid" != 0 ]
+          done
+      - name: smoke test through the proxy
+        run: deploy/smoke.sh
+      - name: logs on failure
+        if: failure()
+        run: $COMPOSE logs --no-color --tail 200
